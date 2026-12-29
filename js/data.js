@@ -1,0 +1,401 @@
+export const MOCK_DATA = {
+  selfUser: {
+    name: 'Sajib',
+    verified: true,
+    phone: '+8801670290963',
+    bannerColor: '#7a7841',
+    language: 'English',
+    hideNumber: false
+  },
+
+  chats: [
+    {
+      id: 'rahman',
+      name: 'Rahman',
+      initials: 'R',
+      avatarBg: '#3f525c',
+      phone: '+8801747162600',
+      online: true,
+      lastSeen: 'Active now',
+      time: 'May 30',
+      unread: 2,
+      preview: 'Tic-Tac-Toe: Sajib won (1 - 0)'
+    },
+    {
+      id: 'kasu',
+      name: 'Kasu',
+      initials: 'K',
+      avatarBg: '#2e3136',
+      phone: '+8801685949730',
+      online: false,
+      lastActiveShort: '5m',
+      lastSeen: 'last seen 5m ago',
+      time: 'May 30',
+      unread: 1,
+      preview: '📹 You video called · 49s'
+    },
+    {
+      id: 'sakib',
+      name: 'Sakib',
+      initials: 'S',
+      avatarBg: '#2e3136',
+      phone: '+8801675884974',
+      online: false,
+      lastActiveShort: '24m',
+      lastSeen: 'last seen 24m ago',
+      time: 'Jun 1',
+      unread: 0,
+      preview: '↙ Called you · 33m 0s'
+    },
+    {
+      id: 'unknown1',
+      name: '+8801676928918',
+      initials: '?',
+      avatarBg: '#2e3136',
+      phone: '+8801676928918',
+      online: false,
+      lastActiveShort: '2h',
+      lastSeen: 'last seen 2h ago',
+      time: 'Jun 1',
+      unread: 0,
+      preview: '↙ Called you · 33m 0s'
+    },
+    {
+      id: 'tanvir',
+      name: 'Tanvir',
+      username: '@tanvir_dev',
+      verified: true,
+      hideNumber: true,
+      initials: 'T',
+      avatarBg: '#2e3136',
+      phone: '+8801811223344',
+      online: true,
+      lastSeen: 'Active now',
+      time: '11:20 AM',
+      unread: 1,
+      preview: 'Hey, saw your post on CSE 301!'
+    },
+    {
+      id: 'cse301',
+      name: 'CSE 301 • Algorithms',
+      initials: 'CS',
+      avatarBg: '#2e3136',
+      phone: 'Thread Group • 42 members',
+      isGroup: true,
+      isThreadGroup: true,
+      selfRole: 'admin',
+      lastSeen: '42 members · 6 online',
+      time: '2:10 PM',
+      unread: 3,
+      timelineUnread: 2,
+      hasMention: true,
+      preview: 'Kasu mentioned @Sajib: Check the DP trace!'
+    },
+    {
+      id: 'hostel',
+      name: 'Hostel Squad',
+      initials: 'HS',
+      avatarBg: '#2e3136',
+      phone: 'Group • 12 members',
+      isGroup: true,
+      isThreadGroup: false,
+      selfRole: 'member',
+      lastSeen: '12 members · 4 online',
+      time: '1:05 PM',
+      unread: 4,
+      preview: 'Kasu: Dinner at 9?'
+    },
+    {
+      id: 'testgroup',
+      name: 'test',
+      initials: 'T',
+      avatarBg: '#3a4b5c',
+      phone: '',
+      isGroup: true,
+      lastSeen: 'group',
+      time: 'May 26',
+      unread: 0,
+      preview: 'Group has been deleted'
+    },
+    {
+      id: 'reshat',
+      name: 'Reshat Ahmed',
+      initials: 'RA',
+      avatarBg: '#2e3136',
+      phone: '+8801676928918',
+      lastSeen: 'last seen recently',
+      time: 'May 21',
+      unread: 0,
+      preview: '🤣🤣🤣🤣'
+    }
+  ],
+
+  messagesByChat: {
+    rahman: [
+      { id: 'r0', type: 'date', text: '26th May' },
+      { id: 'r1', from: 'in', text: 'yo', time: '12:16 PM' },
+      { id: 'r2', type: 'missed-call', text: 'Missed your call', time: '26/05 21:58' },
+      { id: 'r2b', from: 'in', type: 'voice', duration: '0:18', time: '11:45 PM' },
+      { id: 'r3', from: 'out', text: 'kire', time: '11:47 PM', status: 'read' },
+      { id: 'r4', type: 'date', text: '30th May' },
+      {
+        id: 'r5',
+        type: 'game',
+        gameName: 'Connect the Dots',
+        gameIcon: '⠿',
+        hostScore: 'Win',
+        challengerScore: 'Forfeit',
+        result: 'Sajib won (Opponent left)',
+        time: '12:55 PM'
+      },
+      {
+        id: 'r6',
+        type: 'game',
+        gameName: 'Tic-Tac-Toe',
+        gameIcon: '#',
+        hostScore: '1',
+        challengerScore: '0',
+        result: 'Sajib won (1 - 0)',
+        time: '12:56 PM',
+        status: 'read'
+      }
+    ],
+    kasu: [
+      { id: 'k1', type: 'date', text: '30th May' },
+      { id: 'k2', from: 'in', text: 'yo', time: '10:15 PM' }
+    ],
+    sakib: [
+      { id: 's1', type: 'date', text: 'Jun 1' },
+      { id: 's2', from: 'in', text: 'hey', time: '2:40 PM' }
+    ],
+    unknown1: [],
+    tanvir: [
+      { id: 'tv0', type: 'date', text: 'Today' },
+      { id: 'tv1', from: 'in', text: 'Hey, saw your post on CSE 301!', time: '11:20 AM' }
+    ],
+    cse301: [
+      { id: 'g0', type: 'date', text: 'Today' },
+      { id: 'g1', from: 'in', sender: 'Rahman', text: 'Anyone solved Question 3 from the DP sheet?', time: '1:45 PM' },
+      { id: 'g2', from: 'in', sender: 'Kasu', text: 'Yeah @Sajib, check the Timeline tab — I posted the DP trace.', time: '1:48 PM' },
+      { id: 'g3', from: 'out', text: 'Nice @Kasu, downloading it from your device now!', time: '2:10 PM', status: 'read' }
+    ],
+    hostel: [
+      { id: 'h0', type: 'date', text: 'Today' },
+      { id: 'h1', from: 'in', sender: 'Rahman', text: 'Who is coming to the mess tonight?', time: '12:50 PM' },
+      { id: 'h2', from: 'in', sender: 'Kasu', text: 'Dinner at 9?', time: '1:05 PM' }
+    ],
+    testgroup: [],
+    reshat: [
+      { id: 're1', type: 'date', text: 'May 21' },
+      { id: 're2', from: 'in', text: '🤣🤣🤣🤣', time: '9:00 PM' }
+    ]
+  },
+
+  calls: [
+    { name: 'sakib', initials: 'S', type: 'voice', dir: 'in', label: '↙ Called you · 33m 0s', date: 'Jun 1' },
+    { name: 'kasu', initials: 'K', type: 'video', dir: 'out', label: '📹 You video called · 49s', date: 'May 30' },
+    { name: 'kasu', initials: 'K', type: 'voice', dir: 'in', label: '↙ Called you · 6s', date: 'May 30' },
+    { name: 'kasu', initials: 'K', type: 'video', dir: 'out', label: '📹 You video called · 8m 49s', date: 'May 30' },
+    { name: 'kasu', initials: 'K', type: 'voice', dir: 'in', label: '↙ Called you · 14s', date: 'May 30' },
+    { name: 'kasu', initials: 'K', type: 'video', dir: 'in', label: '📹 Video called you · 33m 51s', date: 'May 29' },
+    { name: 'kasu', initials: 'K', type: 'video', dir: 'out', label: '📹 You video called · 2m 4s', date: 'May 29' },
+    { name: 'sakib', initials: 'S', type: 'video', dir: 'missed', label: '📹 Missed video call', date: 'May 27' },
+    { name: 'sakib', initials: 'S', type: 'voice', dir: 'in', label: '↙ Called you · 15m 34s', date: 'May 27' },
+    { name: 'Rahman', initials: 'R', type: 'video', dir: 'missed', label: '📹 Missed video call', date: 'May 27' }
+  ],
+
+  contacts: [
+    { name: 'Ammu', initials: 'A', phone: '+8801747162600', bg: '#465a65' },
+    { name: 'Faisal 2', initials: 'F', phone: '+8801685949730', bg: '#2e3136' },
+    { name: 'Rahman', initials: 'R', phone: '+8801747162600', bg: '#3f525c' },
+    { name: 'Shohanur Rahman', initials: 'S', phone: '+8801675884974', bg: '#2e3136' },
+    { name: 'Srb bonic 3', initials: 'S', phone: '+8801676928918', bg: '#2e3136' }
+  ],
+
+  attachments: [
+    { id: 'camera', label: 'Camera', iconKey: 'camera', color: '#e11d48', bg: 'rgba(225, 29, 72, 0.18)' },
+    { id: 'photos', label: 'Photos', iconKey: 'photos', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.18)' },
+    { id: 'document', label: 'Document', iconKey: 'document', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.18)' },
+    { id: 'contact', label: 'Contact', iconKey: 'contact', color: '#16a34a', bg: 'rgba(22, 163, 74, 0.18)' },
+    { id: 'location', label: 'Location', iconKey: 'location', color: '#d97706', bg: 'rgba(217, 119, 6, 0.18)' },
+    { id: 'music', label: 'Music', iconKey: 'music', color: '#9333ea', bg: 'rgba(147, 51, 234, 0.18)' },
+    { id: 'game', label: 'Game', iconKey: 'game', color: '#0d9488', bg: 'rgba(13, 148, 136, 0.18)' },
+    { id: 'emotion', label: 'Emotion', iconKey: 'emotion', color: '#ca8a04', bg: 'rgba(202, 138, 4, 0.18)' }
+  ],
+
+  settings: {
+    hideNumber: false,
+    appLock: false,
+    lastSeenPrivacy: 'Contacts',
+    groupAddPrivacy: 'Everyone',
+    autoDownload: 'Wi-Fi Only',
+    mediaCacheMB: 64
+  },
+
+  groupTimeline: [
+    {
+      id: 'p1',
+      author: 'Kasu',
+      initials: 'K',
+      avatarBg: '#2e3136',
+      time: '1h ago',
+      tag: 'Notes',
+      text: 'Uploaded handwritten DP & Greedy trace notes for tomorrow’s quiz. Cached locally on 14 classmates’ phones.',
+      attachment: { name: 'Midterm_DP_Notes.pdf', size: '3.4 MB', syncStatus: 'cached' },
+      reactions: ['👍 12', '🔥 5'],
+      comments: [
+        {
+          id: 'c1',
+          author: 'Rahman',
+          text: 'Life saver bro!',
+          replies: [
+            { author: 'Kasu', text: 'Anytime! Good luck tomorrow 🙌' }
+          ]
+        },
+        { id: 'c2', author: 'Sajib', text: 'Page 4 recurrence is super clear.', replies: [] }
+      ]
+    },
+    {
+      id: 'p2',
+      author: 'Rahman',
+      initials: 'R',
+      avatarBg: '#3f525c',
+      time: '3h ago',
+      tag: 'Poll',
+      text: 'Extra lab prep session tonight at 9 PM?',
+      poll: [
+        { label: 'Yes, 9 PM works', votes: 18, pct: 72 },
+        { label: 'Tomorrow morning', votes: 7, pct: 28 }
+      ],
+      reactions: ['👍 9'],
+      comments: [
+        { id: 'c3', author: 'Sakib', text: '9 PM +1', replies: [] }
+      ]
+    },
+    {
+      id: 'p3',
+      author: 'Nadia Islam',
+      initials: 'NI',
+      avatarBg: '#475569',
+      phone: '+8801911223344',
+      inContacts: false,
+      time: '5h ago',
+      tag: 'Question',
+      text: 'Is the lab submission deadline extended to Sunday midnight?',
+      attachment: { name: 'Lecture_06_Greedy.pdf', size: '5.1 MB', syncStatus: 'waiting' },
+      reactions: ['👍 4'],
+      comments: [
+        { id: 'c4', author: 'Rahman', text: 'Yes, sir announced in class today.', replies: [] }
+      ]
+    }
+  ],
+
+  groupMembers: [
+    { name: 'Sajib (You)', initials: 'S', bg: '#263238', role: 'Admin', commonGroups: ['Hostel Squad', 'MAT 215'] },
+    { name: 'Rahman', initials: 'R', bg: '#3f525c', role: 'Moderator', commonGroups: ['Hostel Squad', 'MAT 215', 'Gaming'] },
+    { name: 'Kasu', initials: 'K', bg: '#2e3136', role: 'Moderator', commonGroups: ['Hostel Squad'] },
+    { name: 'Sakib', initials: 'S', bg: '#33363d', role: 'Member', commonGroups: ['MAT 215', 'Gaming'] },
+    { name: 'Faisal 2', initials: 'F', bg: '#373b42', role: 'Member', commonGroups: ['MAT 215'] }
+  ],
+
+  commonGroupsSummary: [
+    { name: 'Hostel Squad', sharedCount: 3, members: 'Rahman, Kasu, Sajib' },
+    { name: 'MAT 215 • Linear Algebra', sharedCount: 4, members: 'Rahman, Sakib, Faisal 2, Sajib' },
+    { name: 'Gaming', sharedCount: 2, members: 'Rahman, Sakib' }
+  ],
+
+  iconColorSwatches: ['#2e3136', '#2563eb', '#10b981', '#8b5cf6', '#e11d48', '#d97706'],
+
+  chatBackgrounds: [
+    { id: 'pattern', label: 'Patterned Dark', bg: '' },
+    { id: 'amoled', label: 'Pure AMOLED', bg: '#000000' },
+    { id: 'slate', label: 'Midnight Slate', bg: '#0f172a' },
+    { id: 'charcoal', label: 'Warm Charcoal', bg: '#18181b' },
+    { id: 'emerald', label: 'Deep Forest', bg: '#062019' },
+    { id: 'indigo', label: 'Night Indigo', bg: '#16132b' }
+  ],
+
+  gamesCatalog: [
+    { id: 'ttt', name: 'Tic-Tac-Toe', icon: '#' },
+    { id: 'dots', name: 'Connect the Dots', icon: '⠿' },
+    { id: 'ludo', name: 'Ludo', icon: '🎲' },
+    { id: 'snakes', name: 'Snakes & Ladders', icon: '🐍' },
+    { id: 'chess', name: 'Chess', icon: '♟️' }
+  ],
+
+  pinnedMessages: {
+    rahman: 'Meet at TSC gate at 4 PM',
+    cse301: 'Mid-Term Exam: Sunday 10 AM • Room 402',
+    hostel: 'Mess bill due by Friday'
+  },
+
+  threadAnnouncement: {
+    title: 'CR Announcement',
+    text: 'Mid-Term Syllabus: Ch 1–4 (DP & Greedy). Bring scientific calculators. Room 402.',
+    author: 'Rahman (CR)',
+    time: 'Today 10:00 AM'
+  },
+
+  courseVaultItems: [
+    { name: 'Midterm_DP_Notes.pdf', type: 'PDF', size: '3.4 MB', by: 'Kasu', syncStatus: 'cached' },
+    { name: 'Lecture_06_Greedy.pdf', type: 'PDF', size: '5.1 MB', by: 'Nadia Islam', syncStatus: 'waiting' },
+    { name: 'MIT_6006_DP_Slides.pdf', type: 'Slides', size: '2.8 MB', by: 'Rahman', syncStatus: 'cached' },
+    { name: 'CP-Algorithms DP Guide', type: 'Link', size: 'cp-algorithms.com', by: 'Sajib', syncStatus: 'cached' }
+  ],
+
+  campusEvents: [
+    { id: 'ev1', title: 'CSE Tech Fest & Hackathon', place: 'Main Auditorium', time: 'Tomorrow · 3:00 PM', going: 34 },
+    { id: 'ev2', title: 'Algo Study Jam (DP Prep)', place: 'Library 3rd Floor', time: 'Tonight · 8:30 PM', going: 11 }
+  ],
+
+  studyPings: [
+    { name: 'Kasu', spot: 'Library 3rd Floor', ago: '12m ago' },
+    { name: 'Rahman', spot: 'CSE Lab 2', ago: '25m ago' }
+  ],
+
+  pendingJoinRequests: [
+    { id: 'req1', name: 'Nadia Islam', initials: 'NI', bg: '#475569', mutual: 'Rahman', time: '10m ago' },
+    { id: 'req2', name: 'Arif Hasan', initials: 'AH', bg: '#3f3f46', mutual: 'Kasu, Sakib', time: '1h ago' }
+  ],
+
+  reactionQuickList: ['👍', '❤️', '😂', '😮', '😢'],
+  emojiGrid: ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😌', '😔', '😪', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠', '🥳', '😎', '🤓', '🧐', '😕', '😟', '🙁', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡', '😠', '🤬', '👍', '❤️', '🔥', '⚡', '🎉'],
+
+  vanishMessages: [
+    { id: 'v1', from: 'in', text: 'Disappearing mode on — nothing is saved here.', time: 'Now' },
+    { id: 'v2', from: 'out', text: 'Got it, auto-shreds when we exit.', time: 'Now', status: 'read' }
+  ],
+
+  publicFeed: [
+    { id: 'pf1', author: '@tanvir_dev', verified: true, badge: 'Pro', time: '22m ago', text: 'Built a P2P file-drop benchmark on campus Wi-Fi — hit 38 MB/s between two phones!', likes: 24, comments: 5 },
+    { id: 'pf2', author: '@nabila_art', verified: true, badge: 'Pro', time: '2h ago', text: 'Sunset from the Architecture rooftop today. Finals week needs this vibe.', imageBg: 'linear-gradient(135deg, #f97316, #7c3aed)', imageLabel: '🌅 Architecture Rooftop', likes: 41, comments: 8 }
+  ],
+
+  campusAnnouncements: [
+    { id: 'ca1', org: 'CSE Society', verified: true, role: 'Verified Page', time: '1h ago', title: 'Intra-Uni Hackathon Registration Open', location: 'Main Auditorium', dateTime: 'Fri, May 30 · 3:00 PM', attendees: 84, text: 'Teams of 3–4. Prize pool 50,000 BDT. Deadline Friday 11:59 PM.', fullDesc: 'Join the annual Intra-University Hackathon hosted by CSE Society. Build web, mobile, or AI solutions in 24 hours. Free meals, Wi-Fi, and mentorship provided. Bring your student ID.' },
+    { id: 'ca2', org: 'Central Library', verified: true, role: 'Admin', time: '4h ago', title: 'Extended Hours During Finals', location: 'Library 3rd & 4th Floor', dateTime: 'Mon–Thu · Until 11:00 PM', attendees: 142, text: '3rd & 4th floor study halls open until 11:00 PM starting Monday.', fullDesc: 'Silent study zones on the 3rd and 4th floors will remain open until 11:00 PM throughout finals week. Group discussion pods are bookable via CRs.' }
+  ],
+
+  marketplaceItems: [
+    { id: 'mk1', title: 'Casio fx-991EX Calc', price: '৳1,150', seller: 'Kasu', condition: 'Like New', thumbBg: 'linear-gradient(135deg, #1e293b, #334155)', thumbIcon: '🧮', boosted: true },
+    { id: 'mk2', title: 'CLRS Algorithms Book', price: '৳350', seller: 'Rahman', condition: 'Good', thumbBg: 'linear-gradient(135deg, #1e1b4b, #312e81)', thumbIcon: '📘', boosted: false },
+    { id: 'mk3', title: 'USB-C Study Lamp', price: '৳480', seller: 'Sakib', condition: 'New', thumbBg: 'linear-gradient(135deg, #064e3b, #065f46)', thumbIcon: '💡', boosted: false }
+  ],
+
+  datingMatches: [
+    { id: 'dm1', name: 'Ayesha', dept: 'CSE ’26', lastMsg: 'See you at the library cafe!', time: '12m', initials: 'A' },
+    { id: 'dm2', name: 'Zara', dept: 'BBA ’25', lastMsg: 'Haha good luck on your algo quiz', time: '2h', initials: 'Z' }
+  ],
+
+  datingProfiles: [
+    { id: 'd1', name: 'Ayesha', age: 21, dept: 'CSE · Batch ’26', bio: 'Coffee, late-night debugging, and indie music. Looking for someone to survive finals with.', tags: ['Coffee', 'Indie', 'Hackathons'] },
+    { id: 'd2', name: 'Farhan', age: 22, dept: 'EEE · Batch ’25', bio: 'Robotics club & weekend badminton. Always down for TSC adda.', tags: ['Robotics', 'Badminton', 'Photography'] }
+  ],
+
+  timelineNotifications: [
+    { id: 'n1', section: 'New', author: 'Rahman', initials: 'R', bg: '#3f525c', text: 'commented on Kasu’s Notes post: "Life saver bro!"', time: '12m', unread: true },
+    { id: 'n2', section: 'New', author: 'Kasu', initials: 'K', bg: '#2e3136', text: 'posted Midterm_DP_Notes.pdf in Notes', time: '1h', unread: true },
+    { id: 'n3', section: 'Earlier', author: 'Sakib', initials: 'S', bg: '#33363d', text: 'voted on Rahman’s Poll: "Yes, 9 PM works"', time: '2h', unread: false },
+    { id: 'n4', section: 'Earlier', author: 'Faisal 2', initials: 'F', bg: '#373b42', text: 'reacted 👍 to Midterm_DP_Notes.pdf', time: '3h', unread: false }
+  ]
+};
