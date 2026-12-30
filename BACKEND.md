@@ -575,6 +575,23 @@ CREATE TABLE moderation_reports (
     resolved_by           UUID REFERENCES users(id),
     created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Immutable Audit Log for Every Mutating Admin / Staff Action (See ADMIN_WEB.md)
+CREATE TABLE admin_audit_logs (
+    id                    UUID PRIMARY KEY,
+    actor_user_id         UUID NOT NULL REFERENCES users(id),
+    actor_role            TEXT NOT NULL,                -- 'super_admin' | 'moderator' | 'content_ops' | 'support_agent'
+    action                TEXT NOT NULL,                -- e.g. 'FEATURE_FLAG_UPDATED', 'PUSH_SENT', 'USER_SUSPENDED', 'DEVICE_REVOKED'
+    target_kind           TEXT,                         -- 'feature_flag' | 'user' | 'device' | 'community' | 'report' | 'event' | 'listing' | 'group'
+    target_id             TEXT,
+    before_json           JSONB,
+    after_json            JSONB,
+    ip_address            INET,
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_audit_logs_cursor ON admin_audit_logs(created_at DESC, id DESC);
+CREATE INDEX idx_audit_logs_actor ON admin_audit_logs(actor_user_id, created_at DESC);
 ```
 
 ---
@@ -757,10 +774,15 @@ All scrollable endpoints **must** use opaque keyset cursors (base64-encoded tupl
   - `GET /v1/campus/events` · `GET /v1/campus/events/:id` · `POST /v1/campus/events` · `POST /v1/campus/events/:id/rsvp`
   - `GET /v1/campus/market` · `POST /v1/campus/market` · `POST /v1/campus/market/:id/boost` · `PATCH /v1/campus/market/:id`
   - `GET /v1/dating/discover` · `POST /v1/dating/swipes` · `GET /v1/dating/chats` · `POST /v1/dating/matches/:id/initiate` · `GET /v1/dating/profile/me` · `PATCH /v1/dating/profile/me` *(All Mobile-only)*
-- **Super-Admin (`/v1/admin/*` — requires `super_admin` + MFA)**:
-  - `GET /v1/admin/feature-flags` · `PATCH /v1/admin/feature-flags/:key` *(1-click toggle + live WS broadcast)*
-  - `POST /v1/admin/push` *(global, university, or targeted by `phone` / `device_hardware_id` / `user_id` with custom text + banner image)*
-  - `GET /v1/admin/reports` · `POST /v1/admin/reports/:id/action`
+- **Super-Admin & Staff Web App (`/v1/admin/*` — requires MFA-verified JWT & RBAC; see [`ADMIN_WEB.md`](ADMIN_WEB.md))**:
+  - **Dashboard & Health**: `GET /v1/admin/dashboard/stats` · `GET /v1/admin/system/health` · `POST /v1/admin/system/jobs/:jobName/run` *(manual `spool-cleaner` / `r2-buffer-reaper` / `flush-flags`)*
+  - **Feature Kill-Switches**: `GET /v1/admin/feature-flags` · `PATCH /v1/admin/feature-flags/:key` *(1-click toggle + `config_json` quotas + live WS `CONFIG_UPDATE` broadcast)* · `PATCH /v1/admin/communities/:id/feature-overrides`
+  - **Targeted Push Studio**: `POST /v1/admin/push/presign-banner` · `POST /v1/admin/push` *(scope: `all` | `community` | `pro_only` | `phone` | `device_id` | `user_id` with custom text + banner image + deep link)* · `GET /v1/admin/push/campaigns`
+  - **Communities**: `GET /v1/admin/communities` · `POST /v1/admin/communities` · `PATCH /v1/admin/communities/:id`
+  - **Users & Devices**: `GET /v1/admin/users?q=&tier=&community_id=&cursor=` · `GET /v1/admin/users/:id` · `PATCH /v1/admin/users/:id` *(grant/revoke Pro or Verified Page tier, suspend/unsuspend)* · `DELETE /v1/admin/users/:id/devices/:deviceId` *(force-revoke session)*
+  - **Moderation Queue**: `GET /v1/admin/reports?status=&target_kind=&cursor=` · `POST /v1/admin/reports/:id/action` *(dismiss, remove content, warn, suspend — internal resolution for anonymous post abuse)*
+  - **Content Ops (Events, Market & Groups)**: `GET /v1/admin/events` · `POST /v1/admin/events` · `PATCH /v1/admin/events/:id` · `DELETE /v1/admin/events/:id` · `GET /v1/admin/market` · `PATCH /v1/admin/market/:id` · `GET /v1/admin/groups` · `DELETE /v1/admin/groups/:id/join-link`
+  - **Audit Logs**: `GET /v1/admin/audit-logs?actor_id=&action=&cursor=`
 
 ### 7.2 WebSocket Frame Protocol (`/v1/ws`)
 
