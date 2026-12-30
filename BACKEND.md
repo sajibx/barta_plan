@@ -817,3 +817,8 @@ All scrollable endpoints **must** use opaque keyset cursors (base64-encoded tupl
 5. **Phase 5 — Campus Hub (`Feed`, `Events`, `Market`)**: Pro-tier guards, Redis `2/day` Feed quota, Events + Detail/RSVP, Market `4-active` quota + `⚡ Boost` ordering.
 6. **Phase 6 — Mobile-Only Campus Dating**: Mobile platform guard, Pro Male / Free Female entitlement check, Discover deck query (excluding contacts/swipes/blocks), `NEW MATCHES` → `MESSAGES` transition, and synced main-DP profile endpoints.
 7. **Phase 7 — Moderation, Hardening & Load Testing**: `moderation_reports` queue, rate-limit tuning, E2EE key bundle endpoints, and automated integration tests for every permission boundary.
+
+### 8.3 3-Stage Deployment & Rollout Plan
+1. **Stage 1 — Local Dev & Testing**: Run the full stack locally via `docker-compose` (`Postgres`, `Redis`, `API/WS` server, local disk or `MinIO` for ephemeral file buffer, `Mailpit`/console logs for email verification codes, mocked SMS OTP log).
+2. **Stage 2 — Personal VPS via Cloudflare + Custom Domain**: Deploy the same `docker-compose` stack onto the personal VPS behind **Cloudflare** (DNS, TLS/Proxy, WAF, or Cloudflare Tunnel) routing `api.<domain>`, `web.<domain>`, and `admin.<domain>` cleanly (using R2 or VPS disk buffer).
+3. **Stage 3 — Production Cloud VPS & Store Launch**: Migrate containers to a scalable Cloud VPS (managed/replicated Postgres & Redis, Cloudflare R2 ephemeral buffer, production SMTP/SMS OTP providers, dedicated `coturn` STUN/TURN server). Legal & store compliance (Terms, Privacy Policy, 18+ Dating & UGC disclosures) are handled at Play Store / App Store submission time.
