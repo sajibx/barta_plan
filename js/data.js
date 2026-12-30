@@ -1,12 +1,27 @@
 export const MOCK_DATA = {
   selfUser: {
     name: 'Sajib',
+    username: '@sajib',
     verified: true,
+    email: 'sajib@cse.buet.ac.bd',
     phone: '+8801670290963',
+    communityType: 'University',
+    communityName: 'BUET',
+    communityUnit: 'CSE · Batch ’25',
     bannerColor: '#7a7841',
+    moodEmoji: '😆',
+    avatarBg: '#263238',
     language: 'English',
-    hideNumber: false
+    hideContact: false
   },
+
+  moodEmojis: ['😆', '😎', '🔥', '📚', '☕', '🎧', '💻', '😴', '🚀', '✨', '🏀', '🤍'],
+
+  linkedDevices: [
+    { id: 'dev1', label: 'Galaxy S24 Ultra', platform: 'mobile', isPrimary: true, lastActive: 'Active now · This device', location: 'Dhaka, BD' },
+    { id: 'dev2', label: 'Barta Web (Chrome Linux)', platform: 'web', isPrimary: false, lastActive: 'Active 12m ago', location: 'Dhaka, BD' },
+    { id: 'dev3', label: 'Pixel 7a (Linked via QR)', platform: 'mobile', isPrimary: false, lastActive: 'Active 2h ago', location: 'Dhaka, BD' }
+  ],
 
   chats: [
     {
@@ -65,7 +80,7 @@ export const MOCK_DATA = {
       name: 'Tanvir',
       username: '@tanvir_dev',
       verified: true,
-      hideNumber: true,
+      hideContact: true,
       initials: 'T',
       avatarBg: '#2e3136',
       phone: '+8801811223344',
@@ -205,11 +220,12 @@ export const MOCK_DATA = {
   ],
 
   contacts: [
-    { name: 'Ammu', initials: 'A', phone: '+8801747162600', bg: '#465a65' },
-    { name: 'Faisal 2', initials: 'F', phone: '+8801685949730', bg: '#2e3136' },
-    { name: 'Rahman', initials: 'R', phone: '+8801747162600', bg: '#3f525c' },
-    { name: 'Shohanur Rahman', initials: 'S', phone: '+8801675884974', bg: '#2e3136' },
-    { name: 'Srb bonic 3', initials: 'S', phone: '+8801676928918', bg: '#2e3136' }
+    { id: 'ammu', name: 'Ammu', initials: 'A', phone: '+8801747162600', email: 'ammu@home.mail', username: '@ammu', bg: '#465a65' },
+    { id: 'faisal', name: 'Faisal 2', initials: 'F', phone: '+8801685949730', email: 'faisal@cse.buet.ac.bd', username: '@faisal2', bg: '#2e3136' },
+    { id: 'rahman', name: 'Rahman', initials: 'R', phone: '+8801747162600', email: 'rahman@cse.buet.ac.bd', username: '@rahman_cr', bg: '#3f525c' },
+    { id: 'shohanur', name: 'Shohanur Rahman', initials: 'S', phone: '+8801675884974', email: 'shohanur@cse.buet.ac.bd', username: '@shohanur', bg: '#2e3136' },
+    { id: 'srb', name: 'Srb bonic 3', initials: 'S', phone: '+8801676928918', email: 'bonic@org.co', username: '@srbb', bg: '#2e3136' },
+    { id: 'tanvir', name: 'Tanvir', initials: 'T', phone: '+8801811223344', email: 'tanvir@cse.buet.ac.bd', username: '@tanvir_dev', bg: '#334155', verified: true }
   ],
 
   attachments: [
@@ -224,7 +240,7 @@ export const MOCK_DATA = {
   ],
 
   settings: {
-    hideNumber: false,
+    hideContact: false,
     appLock: false,
     lastSeenPrivacy: 'Contacts',
     groupAddPrivacy: 'Everyone',
@@ -238,11 +254,11 @@ export const MOCK_DATA = {
       author: 'Kasu',
       initials: 'K',
       avatarBg: '#2e3136',
-      time: '1h ago',
+      time: '42m ago',
       tag: 'Notes',
       text: 'Uploaded handwritten DP & Greedy trace notes for tomorrow’s quiz. Cached locally on 14 classmates’ phones.',
       attachment: { name: 'Midterm_DP_Notes.pdf', size: '3.4 MB', syncStatus: 'cached' },
-      reactions: ['👍 12', '🔥 5'],
+      reactions: ['👍 12', '🔥 5', '❤️ 3'],
       comments: [
         {
           id: 'c1',
@@ -260,14 +276,14 @@ export const MOCK_DATA = {
       author: 'Rahman',
       initials: 'R',
       avatarBg: '#3f525c',
-      time: '3h ago',
+      time: '2h ago',
       tag: 'Poll',
       text: 'Extra lab prep session tonight at 9 PM?',
       poll: [
-        { label: 'Yes, 9 PM works', votes: 18, pct: 72 },
-        { label: 'Tomorrow morning', votes: 7, pct: 28 }
+        { id: 'opt1', label: 'Yes, 9 PM works', votes: 18, pct: 72 },
+        { id: 'opt2', label: 'Tomorrow morning', votes: 7, pct: 28 }
       ],
-      reactions: ['👍 9'],
+      reactions: ['👍 9', '😮 1'],
       comments: [
         { id: 'c3', author: 'Sakib', text: '9 PM +1', replies: [] }
       ]
@@ -279,13 +295,75 @@ export const MOCK_DATA = {
       avatarBg: '#475569',
       phone: '+8801911223344',
       inContacts: false,
-      time: '5h ago',
+      time: '3h ago',
       tag: 'Question',
       text: 'Is the lab submission deadline extended to Sunday midnight?',
       attachment: { name: 'Lecture_06_Greedy.pdf', size: '5.1 MB', syncStatus: 'waiting' },
-      reactions: ['👍 4'],
+      reactions: ['👍 4', '🤔 2'],
       comments: [
         { id: 'c4', author: 'Rahman', text: 'Yes, sir announced in class today.', replies: [] }
+      ]
+    },
+    {
+      id: 'p4',
+      author: 'Anonymous Classmate',
+      initials: '?',
+      avatarBg: '#3f3f46',
+      isAnonymous: true,
+      time: '4h ago',
+      tag: 'Anonymous',
+      text: 'Can someone explain why Dijkstra fails with negative edges? Too shy to ask in class 😅',
+      reactions: ['❤️ 14', '👍 8'],
+      comments: [
+        {
+          id: 'c5',
+          author: 'Anonymous Classmate',
+          isAnonymous: true,
+          text: 'Because once it locks a node as shortest, a later negative edge can lower its distance.',
+          replies: [
+            { author: 'Sajib', text: 'Use Bellman-Ford if negative edges exist!' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'p5',
+      author: 'Faisal 2',
+      initials: 'F',
+      avatarBg: '#373b42',
+      time: '6h ago',
+      tag: 'Post',
+      text: 'Today’s DP whiteboard derivation before sir erased it 📸',
+      imageBg: 'linear-gradient(135deg, #1e3a8a, #0f172a)',
+      imageLabel: '📐 Whiteboard · Edit Distance Table',
+      reactions: ['🔥 11', '👍 7', '😂 2'],
+      comments: [
+        { id: 'c6', author: 'Kasu', text: 'Saving this straight to Notes Vault!', replies: [] }
+      ]
+    },
+    {
+      id: 'p6',
+      author: 'Sakib',
+      initials: 'S',
+      avatarBg: '#33363d',
+      time: '9h ago',
+      tag: 'Link',
+      text: 'Best visual explanation of Knapsack & LIS before finals:',
+      linkCard: { title: 'CP-Algorithms — Dynamic Programming', domain: 'cp-algorithms.com' },
+      reactions: ['👍 6', '⚡ 3'],
+      comments: []
+    },
+    {
+      id: 'p7',
+      author: 'Rahman',
+      initials: 'R',
+      avatarBg: '#3f525c',
+      time: 'Yesterday',
+      tag: 'Announcement',
+      text: 'Mid-Term Exam syllabus locked: Chapters 1–4 (DP & Greedy). Bring scientific calculators. Room 402.',
+      reactions: ['👍 29', '😢 6'],
+      comments: [
+        { id: 'c7', author: 'Nadia Islam', text: 'Thanks for the update!', replies: [] }
       ]
     }
   ],
@@ -359,6 +437,14 @@ export const MOCK_DATA = {
   ],
 
   reactionQuickList: ['👍', '❤️', '😂', '😮', '😢'],
+  postReactionsCatalog: [
+    { key: 'like', emoji: '👍', label: 'Like', color: '#3b82f6' },
+    { key: 'love', emoji: '❤️', label: 'Love', color: '#f43f5e' },
+    { key: 'haha', emoji: '😂', label: 'Haha', color: '#f59e0b' },
+    { key: 'wow', emoji: '😮', label: 'Wow', color: '#eab308' },
+    { key: 'sad', emoji: '😢', label: 'Sad', color: '#60a5fa' },
+    { key: 'angry', emoji: '😡', label: 'Angry', color: '#ef4444' }
+  ],
   emojiGrid: ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😌', '😔', '😪', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠', '🥳', '😎', '🤓', '🧐', '😕', '😟', '🙁', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡', '😠', '🤬', '👍', '❤️', '🔥', '⚡', '🎉'],
 
   vanishMessages: [
@@ -367,29 +453,281 @@ export const MOCK_DATA = {
   ],
 
   publicFeed: [
-    { id: 'pf1', author: '@tanvir_dev', verified: true, badge: 'Pro', time: '22m ago', text: 'Built a P2P file-drop benchmark on campus Wi-Fi — hit 38 MB/s between two phones!', likes: 24, comments: 5 },
-    { id: 'pf2', author: '@nabila_art', verified: true, badge: 'Pro', time: '2h ago', text: 'Sunset from the Architecture rooftop today. Finals week needs this vibe.', imageBg: 'linear-gradient(135deg, #f97316, #7c3aed)', imageLabel: '🌅 Architecture Rooftop', likes: 41, comments: 8 }
+    {
+      id: 'pf1',
+      author: '@tanvir_dev',
+      verified: true,
+      badge: 'Pro',
+      time: '22m ago',
+      type: 'text',
+      text: 'Built a P2P file-drop benchmark on campus Wi-Fi — hit 38 MB/s between two phones! Zero cloud bandwidth used.',
+      reactions: ['👍 18', '❤️ 6'],
+      likes: 24,
+      comments: [
+        {
+          id: 'pfc1',
+          author: '@sajib',
+          text: 'Nice! WebRTC DataChannel?',
+          replies: [
+            { author: '@tanvir_dev', text: 'Yep, SCTP tuned for LAN.' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'pf2',
+      author: '@nabila_art',
+      verified: true,
+      badge: 'Pro',
+      time: '2h ago',
+      type: 'image',
+      text: 'Sunset from the Architecture rooftop today. Finals week needs this vibe.',
+      imageBg: 'linear-gradient(135deg, #f97316, #7c3aed)',
+      imageLabel: '🌅 Architecture Rooftop',
+      reactions: ['❤️ 31', '😮 10'],
+      likes: 41,
+      comments: [
+        { id: 'pfc2', author: '@ayesha', text: 'Unreal colors 😍', replies: [] }
+      ]
+    },
+    {
+      id: 'pf3',
+      author: '@rahman_cr',
+      verified: true,
+      badge: 'Pro',
+      time: '4h ago',
+      type: 'link',
+      text: 'Open-source cheatsheet covering OS, DBMS & Networks for internship interviews:',
+      linkCard: { title: 'CS Core Interview Vault', domain: 'github.com/cs-vault' },
+      reactions: ['👍 22', '😮 9'],
+      likes: 31,
+      comments: [
+        { id: 'pfc3', author: '@kasu', text: 'Bookmarked!', replies: [] }
+      ]
+    },
+    {
+      id: 'pf4',
+      author: '@club_music',
+      verified: true,
+      badge: 'Verified',
+      time: '7h ago',
+      type: 'poll',
+      text: 'Which band should headline the Spring Open-Air Jam?',
+      poll: [
+        { label: 'Indie Acoustic Night', votes: 42, pct: 60 },
+        { label: 'Alt-Rock Set', votes: 28, pct: 40 }
+      ],
+      reactions: ['❤️ 15', '😂 11'],
+      likes: 26,
+      comments: []
+    },
+    {
+      id: 'pf5',
+      author: '@farhan_eee',
+      verified: true,
+      badge: 'Pro',
+      time: '1d ago',
+      type: 'text',
+      text: 'Anyone selling a soldering iron kit near Hall 3? Check Market tab or DM me.',
+      reactions: ['👍 5'],
+      likes: 5,
+      comments: []
+    }
   ],
 
   campusAnnouncements: [
-    { id: 'ca1', org: 'CSE Society', verified: true, role: 'Verified Page', time: '1h ago', title: 'Intra-Uni Hackathon Registration Open', location: 'Main Auditorium', dateTime: 'Fri, May 30 · 3:00 PM', attendees: 84, text: 'Teams of 3–4. Prize pool 50,000 BDT. Deadline Friday 11:59 PM.', fullDesc: 'Join the annual Intra-University Hackathon hosted by CSE Society. Build web, mobile, or AI solutions in 24 hours. Free meals, Wi-Fi, and mentorship provided. Bring your student ID.' },
-    { id: 'ca2', org: 'Central Library', verified: true, role: 'Admin', time: '4h ago', title: 'Extended Hours During Finals', location: 'Library 3rd & 4th Floor', dateTime: 'Mon–Thu · Until 11:00 PM', attendees: 142, text: '3rd & 4th floor study halls open until 11:00 PM starting Monday.', fullDesc: 'Silent study zones on the 3rd and 4th floors will remain open until 11:00 PM throughout finals week. Group discussion pods are bookable via CRs.' }
+    {
+      id: 'ca1',
+      org: 'CSE Society',
+      verified: true,
+      role: 'Verified Page',
+      time: '1h ago',
+      title: 'Intra-Uni Hackathon Registration Open',
+      location: 'Main Auditorium',
+      dateTime: 'Fri, May 30 · 3:00 PM',
+      goingCount: 84,
+      interestedCount: 47,
+      mutualGoing: [
+        { name: 'Rahman', initials: 'R', bg: '#3f525c' },
+        { name: 'Kasu', initials: 'K', bg: '#2e3136' },
+        { name: 'Sakib', initials: 'S', bg: '#33363d' }
+      ],
+      text: 'Teams of 3–4. Prize pool 50,000 BDT. Deadline Friday 11:59 PM.',
+      fullDesc: 'Join the annual Intra-University Hackathon hosted by CSE Society. Build web, mobile, or AI solutions in 24 hours. Free meals, Wi-Fi, and mentorship provided. Bring your student ID.'
+    },
+    {
+      id: 'ca2',
+      org: 'Central Library',
+      verified: true,
+      role: 'Admin',
+      time: '4h ago',
+      title: 'Extended Hours During Finals',
+      location: 'Library 3rd & 4th Floor',
+      dateTime: 'Mon–Thu · Until 11:00 PM',
+      goingCount: 142,
+      interestedCount: 63,
+      mutualGoing: [
+        { name: 'Kasu', initials: 'K', bg: '#2e3136' },
+        { name: 'Faisal 2', initials: 'F', bg: '#373b42' }
+      ],
+      text: '3rd & 4th floor study halls open until 11:00 PM starting Monday.',
+      fullDesc: 'Silent study zones on the 3rd and 4th floors will remain open until 11:00 PM throughout finals week. Group discussion pods are bookable via CRs.'
+    }
   ],
 
   marketplaceItems: [
-    { id: 'mk1', title: 'Casio fx-991EX Calc', price: '৳1,150', seller: 'Kasu', condition: 'Like New', thumbBg: 'linear-gradient(135deg, #1e293b, #334155)', thumbIcon: '🧮', boosted: true },
-    { id: 'mk2', title: 'CLRS Algorithms Book', price: '৳350', seller: 'Rahman', condition: 'Good', thumbBg: 'linear-gradient(135deg, #1e1b4b, #312e81)', thumbIcon: '📘', boosted: false },
-    { id: 'mk3', title: 'USB-C Study Lamp', price: '৳480', seller: 'Sakib', condition: 'New', thumbBg: 'linear-gradient(135deg, #064e3b, #065f46)', thumbIcon: '💡', boosted: false }
+    {
+      id: 'mk1',
+      title: 'Casio fx-991EX Calc',
+      price: '৳1,150',
+      seller: 'Kasu',
+      condition: 'Like New',
+      boosted: true,
+      photos: [
+        { bg: 'linear-gradient(135deg, #1e293b, #334155)', icon: '🧮', label: 'Front View' },
+        { bg: 'linear-gradient(135deg, #0f172a, #1d4ed8)', icon: '📦', label: 'With Cover & Box' }
+      ]
+    },
+    {
+      id: 'mk2',
+      title: 'CLRS Algorithms Book',
+      price: '৳350',
+      seller: 'Rahman',
+      condition: 'Good',
+      boosted: false,
+      photos: [
+        { bg: 'linear-gradient(135deg, #1e1b4b, #312e81)', icon: '📘', label: 'Book Cover' },
+        { bg: 'linear-gradient(135deg, #312e81, #4338ca)', icon: '📖', label: 'Clean Pages' }
+      ]
+    },
+    {
+      id: 'mk3',
+      title: 'USB-C Study Lamp',
+      price: '৳480',
+      seller: 'Sakib',
+      condition: 'New',
+      boosted: false,
+      photos: [
+        { bg: 'linear-gradient(135deg, #064e3b, #065f46)', icon: '💡', label: 'Warm Light Mode' },
+        { bg: 'linear-gradient(135deg, #065f46, #047857)', icon: '🔌', label: 'USB-C Cable' }
+      ]
+    },
+    {
+      id: 'mk4',
+      title: 'Lab Coat (Size L)',
+      price: '৳420',
+      seller: 'Faisal 2',
+      condition: 'Like New',
+      boosted: false,
+      photos: [
+        { bg: 'linear-gradient(135deg, #334155, #475569)', icon: '🥼', label: 'Full Coat' },
+        { bg: 'linear-gradient(135deg, #1e293b, #475569)', icon: '🧵', label: 'Pocket Detail' }
+      ]
+    },
+    {
+      id: 'mk5',
+      title: 'Arduino Uno Kit',
+      price: '৳950',
+      seller: 'Tanvir',
+      condition: 'Good',
+      boosted: false,
+      photos: [
+        { bg: 'linear-gradient(135deg, #0c4a6e, #0284c7)', icon: '🤖', label: 'Board + Wires' },
+        { bg: 'linear-gradient(135deg, #082f49, #0369a1)', icon: '⚡', label: 'Sensors Included' }
+      ]
+    }
+  ],
+
+  newDatingMatches: [
+    { id: 'nm1', name: 'Nadia', dept: 'CSE ’26', initials: 'N', avatarBg: '#be185d', online: true, time: 'Just now', lastSeen: 'Active now' },
+    { id: 'nm2', name: 'Riya', dept: 'ARC ’25', initials: 'R', avatarBg: '#0f766e', online: true, time: 'Just now', lastSeen: 'Active now' },
+    { id: 'nm3', name: 'Tania', dept: 'EEE ’26', initials: 'T', avatarBg: '#4338ca', online: false, lastActiveShort: '10m', time: 'Just now', lastSeen: 'last seen 10m ago' }
   ],
 
   datingMatches: [
-    { id: 'dm1', name: 'Ayesha', dept: 'CSE ’26', lastMsg: 'See you at the library cafe!', time: '12m', initials: 'A' },
-    { id: 'dm2', name: 'Zara', dept: 'BBA ’25', lastMsg: 'Haha good luck on your algo quiz', time: '2h', initials: 'Z' }
+    {
+      id: 'dm1',
+      name: 'Ayesha',
+      dept: 'CSE ’26',
+      phone: 'Campus Match',
+      lastMsg: 'See you at the library cafe!',
+      time: '12m',
+      initials: 'A',
+      avatarBg: '#4c1d95',
+      online: true,
+      unread: 1,
+      lastSeen: 'Active now',
+      messages: [
+        { id: 'dm1-1', from: 'in', text: 'Hey! Which floor are you on?', time: '12:08 PM' },
+        { id: 'dm1-2', from: 'out', text: '3rd floor near the window', time: '12:10 PM', status: 'read' },
+        { id: 'dm1-3', from: 'in', text: 'See you at the library cafe!', time: '12:12 PM' }
+      ]
+    },
+    {
+      id: 'dm2',
+      name: 'Zara',
+      dept: 'BBA ’25',
+      phone: 'Campus Match',
+      lastMsg: 'Haha good luck on your algo quiz',
+      time: '2h',
+      initials: 'Z',
+      avatarBg: '#831843',
+      online: false,
+      lastActiveShort: '18m',
+      unread: 0,
+      lastSeen: 'last seen 18m ago',
+      messages: [
+        { id: 'dm2-1', from: 'in', text: 'Haha good luck on your algo quiz', time: '10:15 AM' }
+      ]
+    }
   ],
 
   datingProfiles: [
-    { id: 'd1', name: 'Ayesha', age: 21, dept: 'CSE · Batch ’26', bio: 'Coffee, late-night debugging, and indie music. Looking for someone to survive finals with.', tags: ['Coffee', 'Indie', 'Hackathons'] },
-    { id: 'd2', name: 'Farhan', age: 22, dept: 'EEE · Batch ’25', bio: 'Robotics club & weekend badminton. Always down for TSC adda.', tags: ['Robotics', 'Badminton', 'Photography'] }
+    {
+      id: 'd1',
+      name: 'Ayesha',
+      age: 21,
+      dept: 'CSE · Batch ’26',
+      heroBg: 'linear-gradient(160deg, #4c1d95 0%, #be185d 100%)',
+      distance: 'Active on Campus',
+      promptQ: 'Way to my heart',
+      promptA: 'Iced caramel coffee & helping me fix segfaults before midnight.',
+      bio: 'Coffee, late-night debugging, and indie music.',
+      tags: ['Coffee', 'Indie', 'Hackathons']
+    },
+    {
+      id: 'd2',
+      name: 'Farhan',
+      age: 22,
+      dept: 'EEE · Batch ’25',
+      heroBg: 'linear-gradient(160deg, #065f46 0%, #1d4ed8 100%)',
+      distance: 'Library · 300m',
+      promptQ: 'My ideal Sunday',
+      promptA: 'Badminton at dawn, robotics lab, and TSC cha.',
+      bio: 'Robotics club & weekend badminton.',
+      tags: ['Robotics', 'Badminton', 'Photography']
+    }
+  ],
+
+  selfDatingProfile: {
+    dept: 'CSE · Batch ’25',
+    bio: 'Building Barta, drinking iced coffee, and pretending to study algorithms.',
+    promptQ: 'Currently obsessed with',
+    promptA: 'Peer-to-peer apps and late-night campus walks.',
+    tags: ['Coding', 'Coffee', 'Gaming']
+  },
+
+  groupSharedImages: [
+    { id: 'img1', label: 'DP Whiteboard', bg: 'linear-gradient(135deg, #1e3a8a, #3b82f6)' },
+    { id: 'img2', label: 'Lab Schedule', bg: 'linear-gradient(135deg, #064e3b, #10b981)' },
+    { id: 'img3', label: 'Graph Trace', bg: 'linear-gradient(135deg, #4c1d95, #8b5cf6)' },
+    { id: 'img4', label: 'Room 402 Map', bg: 'linear-gradient(135deg, #7c2d12, #f59e0b)' }
+  ],
+
+  groupSharedLinks: [
+    { title: 'CP-Algorithms DP Guide', url: 'https://cp-algorithms.com/dynamic_programming', by: 'Sajib' },
+    { title: 'MIT 6.006 Lecture Videos', url: 'https://ocw.mit.edu/courses/6-006', by: 'Rahman' },
+    { title: 'Visualgo Graph & DP', url: 'https://visualgo.net/en', by: 'Kasu' }
   ],
 
   timelineNotifications: [
@@ -397,5 +735,12 @@ export const MOCK_DATA = {
     { id: 'n2', section: 'New', author: 'Kasu', initials: 'K', bg: '#2e3136', text: 'posted Midterm_DP_Notes.pdf in Notes', time: '1h', unread: true },
     { id: 'n3', section: 'Earlier', author: 'Sakib', initials: 'S', bg: '#33363d', text: 'voted on Rahman’s Poll: "Yes, 9 PM works"', time: '2h', unread: false },
     { id: 'n4', section: 'Earlier', author: 'Faisal 2', initials: 'F', bg: '#373b42', text: 'reacted 👍 to Midterm_DP_Notes.pdf', time: '3h', unread: false }
+  ],
+
+  campusNotifications: [
+    { id: 'cn1', section: 'New', surface: 'feed', targetId: 'pf1', author: '@tanvir_dev', initials: 'T', bg: '#334155', text: 'replied to your comment: "Yep, SCTP tuned for LAN."', time: '8m', unread: true },
+    { id: 'cn2', section: 'New', surface: 'event', targetId: 'ca1', author: 'CSE Society', initials: 'CS', bg: '#1e3a8a', text: 'posted event: Intra-Uni Hackathon Registration Open', time: '1h', unread: true },
+    { id: 'cn3', section: 'New', surface: 'market', targetId: 'mk1', author: 'Kasu', initials: 'K', bg: '#2e3136', text: 'dropped price on Casio fx-991EX Calc (Wishlist)', time: '2h', unread: true },
+    { id: 'cn4', section: 'Earlier', surface: 'feed', targetId: 'pf2', author: '@nabila_art', initials: 'N', bg: '#7c3aed', text: 'shared a new photo in Campus Feed', time: '4h', unread: false }
   ]
 };

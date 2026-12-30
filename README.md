@@ -2,7 +2,10 @@
 
 **Barta** is a hybrid peer-to-peer chat and university community platform designed to deliver WhatsApp/Messenger-grade messaging, inline multiplayer games, course-organized **Thread Groups**, and an integrated **Campus Hub** — while keeping server database and storage costs minimal by storing heavy content client-side and transferring files peer-to-peer.
 
-> 📄 **Full Feature, Process & Backend Schema Spec**: See [`FEATURES.md`](FEATURES.md) for the complete screen-by-screen specification, data ownership rules, pending gaps, and database schema draft.
+> 📄 **Full Specifications**:
+> - [`FEATURES.md`](FEATURES.md) — Complete UI/UX feature list, screen behaviors, pending gaps, and changelog.
+> - [`BACKEND.md`](BACKEND.md) — Complete backend architecture, PostgreSQL DDL schema (including 200-msg rolling Web sync window), Redis design, P2P/WebRTC lifecycle, RBAC matrices, API/WS contracts, and phased build guide.
+> - [`MOBILE_APP.md`](MOBILE_APP.md) — Complete Flutter mobile architecture, Drift/SQLite + FTS5 local schema (in tandem with cloud), offline-to-online outbox & Web Login sync engine, push JSON continuity, and widget guide.
 
 ---
 

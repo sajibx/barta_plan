@@ -77,8 +77,48 @@ const state = {
   showPublicPostModal: false,
   showCountdown: true,
   likedPublicPosts: [],
+  myPostReactions: {},
+  reactingPostKey: null,
+  activeFeedPostId: null,
+  activeReactorsKey: null,
+  reactorsFilter: 'all',
+  reactorsLimit: 8,
+  showCampusNotifDropdown: false,
+  campusNotifications: JSON.parse(JSON.stringify(MOCK_DATA.campusNotifications)),
   publicFeed: JSON.parse(JSON.stringify(MOCK_DATA.publicFeed)),
   marketplaceItems: JSON.parse(JSON.stringify(MOCK_DATA.marketplaceItems)),
+  newChatQuery: '',
+  linkedDevices: JSON.parse(JSON.stringify(MOCK_DATA.linkedDevices)),
+  selfBannerColor: MOCK_DATA.selfUser.bannerColor,
+  selfMoodEmoji: MOCK_DATA.selfUser.moodEmoji,
+  showBannerColorPicker: false,
+  showMoodPicker: false,
+  bannerHue: 55,
+  showMarketSearch: false,
+  marketQuery: '',
+  showWishlistOnly: false,
+  wishlistIds: ['mk1'],
+  marketPhotoIdx: {},
+  marketImageViewer: null,
+  eventStatuses: { ca1: 'going' },
+  feedLimit: 3,
+  marketLimit: 4,
+  timelineLimit: 5,
+  sellPhotoCount: 1,
+  votedPolls: {},
+  votedFeedPolls: {},
+  chatReturnScreen: 'chats',
+  peekChatId: null,
+  dpViewer: null,
+  showDpPicker: false,
+  selfAvatarBg: MOCK_DATA.selfUser.avatarBg,
+  groupInfoSubPage: null,
+  groupSubQuery: '',
+  datingSearch: '',
+  editingDatingProfile: false,
+  selfDatingProfile: { ...MOCK_DATA.selfDatingProfile },
+  newDatingMatches: JSON.parse(JSON.stringify(MOCK_DATA.newDatingMatches)),
+  datingMatches: JSON.parse(JSON.stringify(MOCK_DATA.datingMatches)),
   viewMode: '2d',
   theme: 'amoled',
   accent: 'emerald',
@@ -310,6 +350,155 @@ phoneScreen.addEventListener('click', e => {
     return;
   }
 
+  const setEventStatus = e.target.closest('[data-set-event-status]');
+  if (setEventStatus) {
+    const eid = setEventStatus.dataset.setEventStatus;
+    const status = setEventStatus.dataset.eventStatus;
+    if (state.eventStatuses[eid] === status) {
+      delete state.eventStatuses[eid];
+      showToast(status === 'going' ? 'Marked Not Going' : 'Marked Not Interested');
+    } else {
+      state.eventStatuses[eid] = status;
+      showToast(status === 'going' ? 'Marked Going!' : 'Marked Interested!');
+    }
+    renderActivePhone();
+    return;
+  }
+
+  const signoutDevice = e.target.closest('[data-signout-device]');
+  if (signoutDevice) {
+    const did = signoutDevice.dataset.signoutDevice;
+    const dev = state.linkedDevices.find(d => d.id === did);
+    state.linkedDevices = state.linkedDevices.filter(d => d.id !== did);
+    renderActivePhone();
+    showToast(`Signed out ${dev?.label || 'device'}`);
+    return;
+  }
+
+  const toggleWishlist = e.target.closest('[data-toggle-wishlist]');
+  if (toggleWishlist) {
+    e.stopPropagation();
+    const id = toggleWishlist.dataset.toggleWishlist;
+    if (state.wishlistIds.includes(id)) {
+      state.wishlistIds = state.wishlistIds.filter(x => x !== id);
+      showToast('Removed from wishlist');
+    } else if (state.wishlistIds.length >= 10) {
+      showToast('Wishlist limit reached (max 10 saved listings)');
+      return;
+    } else {
+      state.wishlistIds.push(id);
+      showToast(`Saved to wishlist (${state.wishlistIds.length}/10)`);
+    }
+    renderActivePhone();
+    return;
+  }
+
+  const marketStep = e.target.closest('[data-market-photo-step]');
+  if (marketStep) {
+    e.stopPropagation();
+    const id = marketStep.dataset.marketPhotoStep;
+    const step = Number(marketStep.dataset.step);
+    const item = state.marketplaceItems.find(x => x.id === id);
+    const len = item?.photos?.length || 1;
+    const cur = state.marketPhotoIdx[id] || 0;
+    state.marketPhotoIdx[id] = (cur + step + len) % len;
+    renderActivePhone();
+    return;
+  }
+
+  const openMarketImg = e.target.closest('[data-open-market-img]');
+  if (openMarketImg) {
+    state.marketImageViewer = {
+      itemId: openMarketImg.dataset.openMarketImg,
+      photoIdx: Number(openMarketImg.dataset.photoIdx || 0)
+    };
+    renderActivePhone();
+    return;
+  }
+
+  const viewerStep = e.target.closest('[data-viewer-photo-step]');
+  if (viewerStep && state.marketImageViewer) {
+    e.stopPropagation();
+    const step = Number(viewerStep.dataset.viewerPhotoStep);
+    const item = state.marketplaceItems.find(x => x.id === state.marketImageViewer.itemId);
+    const len = item?.photos?.length || 1;
+    state.marketImageViewer.photoIdx = (state.marketImageViewer.photoIdx + step + len) % len;
+    renderActivePhone();
+    return;
+  }
+
+  const loadMore = e.target.closest('[data-load-more]');
+  if (loadMore) {
+    const kind = loadMore.dataset.loadMore;
+    if (kind === 'feed') state.feedLimit += 5;
+    else if (kind === 'market') state.marketLimit += 4;
+    else if (kind === 'timeline') state.timelineLimit += 5;
+    renderActivePhone();
+    return;
+  }
+
+  const votePoll = e.target.closest('[data-vote-poll]');
+  if (votePoll) {
+    const pid = votePoll.dataset.votePoll;
+    const optId = votePoll.dataset.pollOpt;
+    const post = state.groupTimeline.find(p => p.id === pid);
+    if (post && post.poll) {
+      const prev = state.votedPolls[pid];
+      if (prev !== optId) {
+        if (prev !== undefined) {
+          const prevOpt = post.poll.find((o, i) => (o.id || String(i)) === String(prev));
+          if (prevOpt && prevOpt.votes > 0) prevOpt.votes -= 1;
+        }
+        const nextOpt = post.poll.find((o, i) => (o.id || String(i)) === String(optId));
+        if (nextOpt) nextOpt.votes = (nextOpt.votes || 0) + 1;
+        state.votedPolls[pid] = optId;
+        const total = post.poll.reduce((s, o) => s + (o.votes || 0), 0) || 1;
+        post.poll.forEach(o => { o.pct = Math.round(((o.votes || 0) / total) * 100); });
+        renderActivePhone();
+        showToast('Vote recorded');
+      }
+    }
+    return;
+  }
+
+  const voteFeedPoll = e.target.closest('[data-vote-feed-poll]');
+  if (voteFeedPoll) {
+    const pid = voteFeedPoll.dataset.voteFeedPoll;
+    const optIdx = Number(voteFeedPoll.dataset.pollOpt);
+    const post = state.publicFeed.find(p => p.id === pid);
+    if (post && post.poll) {
+      const prev = state.votedFeedPolls[pid];
+      if (prev !== optIdx) {
+        if (prev !== undefined && post.poll[prev] && post.poll[prev].votes > 0) post.poll[prev].votes -= 1;
+        if (post.poll[optIdx]) post.poll[optIdx].votes = (post.poll[optIdx].votes || 0) + 1;
+        state.votedFeedPolls[pid] = optIdx;
+        const total = post.poll.reduce((s, o) => s + (o.votes || 0), 0) || 1;
+        post.poll.forEach(o => { o.pct = Math.round(((o.votes || 0) / total) * 100); });
+        renderActivePhone();
+        showToast('Vote recorded');
+      }
+    }
+    return;
+  }
+
+  const setBannerColor = e.target.closest('[data-set-banner-color]');
+  if (setBannerColor) {
+    state.selfBannerColor = setBannerColor.dataset.setBannerColor;
+    state.showBannerColorPicker = false;
+    renderActivePhone();
+    showToast('Banner color updated');
+    return;
+  }
+
+  const setMood = e.target.closest('[data-set-mood]');
+  if (setMood) {
+    state.selfMoodEmoji = setMood.dataset.setMood;
+    state.showMoodPicker = false;
+    renderActivePhone();
+    showToast(`Mood set to ${state.selfMoodEmoji}`);
+    return;
+  }
+
   const replyComment = e.target.closest('[data-reply-comment]');
   if (replyComment) {
     state.replyingToComment = {
@@ -394,6 +583,10 @@ phoneScreen.addEventListener('click', e => {
   const toggleVanish = e.target.closest('[data-toggle-vanish]');
   if (toggleVanish) {
     const cid = toggleVanish.dataset.toggleVanish;
+    if ((state.datingMatches || []).some(m => m.id === cid)) {
+      showToast('Disappearing Mode is disabled in Dating chats');
+      return;
+    }
     state.vanishMode[cid] = !state.vanishMode[cid];
     if (state.vanishMode[cid] && !state.vanishMessages[cid]) {
       state.vanishMessages[cid] = JSON.parse(JSON.stringify(MOCK_DATA.vanishMessages));
@@ -433,7 +626,33 @@ phoneScreen.addEventListener('click', e => {
   const campusTab = e.target.closest('[data-campus-tab]');
   if (campusTab) {
     state.campusTab = campusTab.dataset.campusTab;
+    state.showCampusNotifDropdown = false;
     renderActivePhone();
+    return;
+  }
+
+  const openCampusNotif = e.target.closest('[data-open-campus-notif]');
+  if (openCampusNotif) {
+    const nid = openCampusNotif.dataset.openCampusNotif;
+    const item = state.campusNotifications.find(n => n.id === nid);
+    if (item) {
+      item.unread = false;
+      state.showCampusNotifDropdown = false;
+      state.replyingToComment = null;
+      state.reactingPostKey = null;
+      if (item.surface === 'feed') {
+        state.campusTab = 'feed';
+        state.activeFeedPostId = item.targetId;
+      } else if (item.surface === 'event') {
+        state.campusTab = 'events';
+        state.activeEventId = item.targetId;
+      } else if (item.surface === 'market') {
+        state.campusTab = 'market';
+        state.showWishlistOnly = false;
+        showToast(`Opened ${item.author}'s Market listing`);
+      }
+      renderActivePhone();
+    }
     return;
   }
 
@@ -478,9 +697,123 @@ phoneScreen.addEventListener('click', e => {
     return;
   }
 
+  const startMatchChat = e.target.closest('[data-start-match-chat]');
+  if (startMatchChat) {
+    const mid = startMatchChat.dataset.startMatchChat;
+    const match = state.newDatingMatches.find(m => m.id === mid);
+    if (match) {
+      state.newDatingMatches = state.newDatingMatches.filter(m => m.id !== mid);
+      state.datingMatches.unshift({
+        ...match,
+        phone: 'Campus Match',
+        lastMsg: 'Started a new conversation 👋',
+        unread: 0,
+        messages: []
+      });
+      state.activeChatId = match.id;
+      state.chatReturnScreen = 'campus-hub';
+      state.currentScreen = 'chat-room';
+      renderActivePhone();
+      showToast(`Started chat with ${match.name}`);
+    }
+    return;
+  }
+
+  const toggleDatingTag = e.target.closest('[data-toggle-dating-tag]');
+  if (toggleDatingTag) {
+    const t = toggleDatingTag.dataset.toggleDatingTag;
+    if (state.selfDatingProfile.tags.includes(t)) {
+      state.selfDatingProfile.tags = state.selfDatingProfile.tags.filter(x => x !== t);
+    } else {
+      state.selfDatingProfile.tags.push(t);
+    }
+    renderActivePhone();
+    return;
+  }
+
+  const openAvatarInfo = e.target.closest('[data-open-avatar-info]');
+  if (openAvatarInfo) {
+    e.stopPropagation();
+    const id = openAvatarInfo.dataset.openAvatarInfo;
+    if (id === 'cse301' || id === 'hostel') {
+      state.activeGroupId = id;
+      state.groupTab = 'info';
+      state.groupInfoSubPage = null;
+      state.currentScreen = 'group-hub';
+    } else {
+      const allChats = [...MOCK_DATA.chats, ...state.datingMatches];
+      state.viewingUser = allChats.find(c => c.id === id) || null;
+      state.returnScreen = state.campusDatingOpen && state.currentScreen === 'campus-hub' ? 'campus-hub' : 'chats';
+      state.editingContact = false;
+      state.currentScreen = 'contact-profile';
+    }
+    renderActivePhone();
+    return;
+  }
+
+  const openDatingChat = e.target.closest('[data-open-dating-chat]');
+  if (openDatingChat) {
+    state.activeChatId = openDatingChat.dataset.openDatingChat;
+    state.chatReturnScreen = 'campus-hub';
+    state.currentScreen = 'chat-room';
+    renderActivePhone();
+    return;
+  }
+
+  const viewDp = e.target.closest('[data-view-dp]');
+  if (viewDp) {
+    state.dpViewer = {
+      name: viewDp.dataset.dpName,
+      initials: viewDp.dataset.dpInitials,
+      bg: viewDp.dataset.dpBg
+    };
+    renderActivePhone();
+    return;
+  }
+
+  const openGroupSub = e.target.closest('[data-open-group-subpage]');
+  if (openGroupSub) {
+    state.groupInfoSubPage = openGroupSub.dataset.openGroupSubpage;
+    state.groupSubQuery = '';
+    renderActivePhone();
+    return;
+  }
+
+  const peekAct = e.target.closest('[data-peek-action]');
+  if (peekAct) {
+    const cid = state.peekChatId;
+    const act = peekAct.dataset.peekAction;
+    if (act === 'archive') {
+      if (state.archivedChats.includes(cid)) state.archivedChats = state.archivedChats.filter(x => x !== cid);
+      else state.archivedChats.push(cid);
+      showToast(state.archivedChats.includes(cid) ? 'Chat archived' : 'Chat unarchived');
+    } else if (act === 'mute') {
+      if (state.mutedChats.includes(cid)) state.mutedChats = state.mutedChats.filter(x => x !== cid);
+      else state.mutedChats.push(cid);
+      showToast(state.mutedChats.includes(cid) ? 'Notifications muted' : 'Notifications unmuted');
+    } else if (act === 'start-group') {
+      state.currentScreen = 'new-chat';
+    } else if (act === 'delete') {
+      state.deletedChats.push(cid);
+      showToast('Conversation deleted');
+    }
+    state.peekChatId = null;
+    renderActivePhone();
+    return;
+  }
+
+  const setSelfDp = e.target.closest('[data-set-self-dp]');
+  if (setSelfDp) {
+    state.selfAvatarBg = setSelfDp.dataset.setSelfDp;
+    renderActivePhone();
+    showToast('Profile photo updated');
+    return;
+  }
+
   const chatTarget = e.target.closest('[data-open-chat]');
   if (chatTarget) {
     const id = chatTarget.dataset.openChat;
+    state.chatReturnScreen = 'chats';
     if (id === 'cse301' || id === 'hostel') {
       state.activeGroupId = id;
       state.groupTab = 'chat';
@@ -524,15 +857,87 @@ phoneScreen.addEventListener('click', e => {
     return;
   }
 
+  const setPostReact = e.target.closest('[data-set-post-react]');
+  if (setPostReact) {
+    e.stopPropagation();
+    const key = setPostReact.dataset.setPostReact;
+    const rk = setPostReact.dataset.reactKey;
+    if (state.myPostReactions[key] === rk) delete state.myPostReactions[key];
+    else state.myPostReactions[key] = rk;
+    state.reactingPostKey = null;
+    renderActivePhone();
+    return;
+  }
+
+  const togglePostLike = e.target.closest('[data-toggle-post-like]');
+  if (togglePostLike) {
+    if (window.__suppressNextLikeClick) {
+      window.__suppressNextLikeClick = false;
+      return;
+    }
+    const key = togglePostLike.dataset.togglePostLike;
+    if (state.reactingPostKey) {
+      state.reactingPostKey = null;
+    } else if (state.myPostReactions[key]) {
+      delete state.myPostReactions[key];
+    } else {
+      state.myPostReactions[key] = 'like';
+    }
+    renderActivePhone();
+    return;
+  }
+
+  const openFeedPost = e.target.closest('[data-open-feed-post]');
+  if (openFeedPost) {
+    state.activeFeedPostId = openFeedPost.dataset.openFeedPost;
+    state.replyingToComment = null;
+    state.reactingPostKey = null;
+    renderActivePhone();
+    return;
+  }
+
+  const focusComment = e.target.closest('[data-focus-comment]');
+  if (focusComment) {
+    const inp = document.getElementById('fbCommentInput');
+    if (inp) inp.focus();
+    return;
+  }
+
+  if (state.reactingPostKey && !e.target.closest('.fb-react-picker-float, [data-post-react-trigger]')) {
+    state.reactingPostKey = null;
+    renderActivePhone();
+    return;
+  }
+
   const openPost = e.target.closest('[data-open-post]');
   if (openPost) {
     state.activePostId = openPost.dataset.openPost;
+    state.replyingToComment = null;
+    state.reactingPostKey = null;
+    renderActivePhone();
+    return;
+  }
+
+  const openReactors = e.target.closest('[data-open-reactors]');
+  if (openReactors) {
+    e.stopPropagation();
+    state.activeReactorsKey = openReactors.dataset.openReactors;
+    state.reactorsFilter = 'all';
+    state.reactorsLimit = 8;
+    renderActivePhone();
+    return;
+  }
+
+  const reactorsFilter = e.target.closest('[data-reactors-filter]');
+  if (reactorsFilter) {
+    state.reactorsFilter = reactorsFilter.dataset.reactorsFilter;
+    state.reactorsLimit = 8;
     renderActivePhone();
     return;
   }
 
   const toggleMsgTime = e.target.closest('[data-toggle-msg-time]');
-  if (toggleMsgTime && !e.target.closest('[data-action], [data-toggle-voice], [data-scrub-voice], [data-react-msg]')) {
+  if (toggleMsgTime && !e.target.closest('[data-action], [data-toggle-voice], [data-scrub-voice], [data-react-msg], [data-open-reactors]')) {
     const mid = toggleMsgTime.dataset.toggleMsgTime;
     if (e.detail === 2) {
       clearTimeout(window.__msgTimeTimer);
@@ -649,8 +1054,26 @@ phoneScreen.addEventListener('click', e => {
     } else if (actionEl.dataset.action === 'mark-notifs-read') {
       state.timelineNotifications.forEach(n => { n.unread = false; });
       renderActivePhone();
+    } else if (actionEl.dataset.action === 'toggle-campus-notifs') {
+      state.showCampusNotifDropdown = !state.showCampusNotifDropdown;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'mark-campus-notifs-read') {
+      state.campusNotifications.forEach(n => { n.unread = false; });
+      renderActivePhone();
     } else if (actionEl.dataset.action === 'close-post-modal') {
       state.activePostId = null;
+      state.replyingToComment = null;
+      state.reactingPostKey = null;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'close-reactors-dialog') {
+      if (e.target === actionEl || actionEl.tagName === 'BUTTON') {
+        state.activeReactorsKey = null;
+        renderActivePhone();
+      }
+    } else if (actionEl.dataset.action === 'close-feed-post-modal') {
+      state.activeFeedPostId = null;
+      state.replyingToComment = null;
+      state.reactingPostKey = null;
       renderActivePhone();
     } else if (actionEl.dataset.action === 'toggle-edit-contact') {
       state.editingContact = !state.editingContact;
@@ -805,8 +1228,55 @@ phoneScreen.addEventListener('click', e => {
       state.campusSellOpen = false;
       renderActivePhone();
     } else if (actionEl.dataset.action === 'close-event') {
-      state.activeEventId = null;
+      if (e.target === actionEl || actionEl.tagName === 'BUTTON') {
+        state.activeEventId = null;
+        renderActivePhone();
+      }
+    } else if (actionEl.dataset.action === 'toggle-market-search') {
+      state.showMarketSearch = !state.showMarketSearch;
       renderActivePhone();
+      if (state.showMarketSearch) {
+        const el = document.getElementById('marketSearchInput');
+        if (el) el.focus();
+      }
+    } else if (actionEl.dataset.action === 'clear-market-search') {
+      state.marketQuery = '';
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'toggle-wishlist-view') {
+      state.showWishlistOnly = !state.showWishlistOnly;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'close-market-img') {
+      if (e.target === actionEl) {
+        state.marketImageViewer = null;
+        renderActivePhone();
+      }
+    } else if (actionEl.dataset.action === 'toggle-sell-photo-count') {
+      state.sellPhotoCount = state.sellPhotoCount === 2 ? 1 : 2;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'clear-new-chat-search') {
+      state.newChatQuery = '';
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'open-banner-color-picker') {
+      state.showBannerColorPicker = true;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'close-banner-color-picker') {
+      if (e.target === actionEl || actionEl.tagName === 'BUTTON') {
+        state.showBannerColorPicker = false;
+        renderActivePhone();
+      }
+    } else if (actionEl.dataset.action === 'apply-banner-hue') {
+      state.selfBannerColor = `hsl(${state.bannerHue}, 35%, 38%)`;
+      state.showBannerColorPicker = false;
+      renderActivePhone();
+      showToast('Banner color updated');
+    } else if (actionEl.dataset.action === 'open-mood-picker') {
+      state.showMoodPicker = true;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'close-mood-picker') {
+      if (e.target === actionEl) {
+        state.showMoodPicker = false;
+        renderActivePhone();
+      }
     } else if (actionEl.dataset.action === 'open-public-post') {
       if (state.proPostsToday >= 2) {
         showToast('Daily limit reached (2 posts/day)');
@@ -823,6 +1293,31 @@ phoneScreen.addEventListener('click', e => {
       state.showCountdown = !state.showCountdown;
       renderActivePhone();
       showToast(`Exam Countdown ${state.showCountdown ? 'enabled' : 'hidden'}`);
+    } else if (actionEl.dataset.action === 'close-peek') {
+      if (e.target === actionEl) {
+        state.peekChatId = null;
+        renderActivePhone();
+      }
+    } else if (actionEl.dataset.action === 'close-dp-viewer') {
+      state.dpViewer = null;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'open-dp-picker') {
+      state.showDpPicker = true;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'close-dp-picker') {
+      if (e.target === actionEl || actionEl.tagName === 'BUTTON') {
+        state.showDpPicker = false;
+        renderActivePhone();
+      }
+    } else if (actionEl.dataset.action === 'close-group-subpage') {
+      state.groupInfoSubPage = null;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'edit-dating-profile') {
+      state.editingDatingProfile = true;
+      renderActivePhone();
+    } else if (actionEl.dataset.action === 'cancel-edit-dating') {
+      state.editingDatingProfile = false;
+      renderActivePhone();
     } else if (actionEl.dataset.action === 'close-reply') {
       state.showReplyBar = false;
       state.replyingToMsg = null;
@@ -877,6 +1372,20 @@ phoneScreen.addEventListener('input', e => {
     state.customHue = Number(e.target.value);
     const prev = document.getElementById('customColorPreview');
     if (prev) prev.style.background = `hsl(${state.customHue}, 75%, 50%)`;
+  } else if (e.target.id === 'bannerHueSlider') {
+    state.bannerHue = Number(e.target.value);
+    const prev = document.getElementById('bannerHuePreview');
+    if (prev) prev.style.background = `hsl(${state.bannerHue}, 35%, 38%)`;
+  } else if (e.target.id === 'newChatSearchInput') {
+    state.newChatQuery = e.target.value;
+    renderActivePhone();
+    const el = document.getElementById('newChatSearchInput');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  } else if (e.target.id === 'marketSearchInput') {
+    state.marketQuery = e.target.value;
+    renderActivePhone();
+    const el = document.getElementById('marketSearchInput');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
   } else if (e.target.id === 'vaultSearchInput') {
     state.vaultQuery = e.target.value;
     renderActivePhone();
@@ -888,10 +1397,28 @@ phoneScreen.addEventListener('input', e => {
     renderActivePhone();
     const el = document.getElementById('globalSearchInput');
     if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  } else if (e.target.id === 'groupSubSearchInput') {
+    state.groupSubQuery = e.target.value;
+    renderActivePhone();
+    const el = document.getElementById('groupSubSearchInput');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  } else if (e.target.id === 'datingSearchInput') {
+    state.datingSearch = e.target.value;
+    renderActivePhone();
+    const el = document.getElementById('datingSearchInput');
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
   }
 });
 
 phoneScreen.addEventListener('contextmenu', e => {
+  const reactTrigger = e.target.closest('[data-post-react-trigger]');
+  if (reactTrigger) {
+    e.preventDefault();
+    const rk = reactTrigger.dataset.postReactTrigger;
+    state.reactingPostKey = state.reactingPostKey === rk ? null : rk;
+    renderActivePhone();
+    return;
+  }
   const msgEl = e.target.closest('[data-msg-id]');
   if (msgEl) {
     e.preventDefault();
@@ -903,7 +1430,7 @@ phoneScreen.addEventListener('contextmenu', e => {
   const row = e.target.closest('[data-chat-row]');
   if (!row) return;
   e.preventDefault();
-  state.contextMenuChatId = row.dataset.chatRow;
+  state.peekChatId = row.dataset.chatRow;
   renderActivePhone();
 });
 
@@ -925,10 +1452,13 @@ phoneScreen.addEventListener('submit', e => {
       id: 'pf-' + Date.now(),
       author: '@sajib',
       verified: true,
+      badge: 'Pro',
       time: 'Just now',
+      type: 'text',
       text,
+      reactions: ['👍 1'],
       likes: 1,
-      comments: 0
+      comments: []
     });
     state.proPostsToday += 1;
     state.showPublicPostModal = false;
@@ -942,20 +1472,36 @@ phoneScreen.addEventListener('submit', e => {
     const price = document.getElementById('sellPriceInput').value.trim();
     const cond = document.getElementById('sellCondInput').value;
     if (!title || !price) return;
+    const photos = state.sellPhotoCount === 2
+      ? [
+          { bg: 'linear-gradient(135deg, #312e81, #1e293b)', icon: '📦', label: 'Photo 1/2' },
+          { bg: 'linear-gradient(135deg, #0f172a, #1d4ed8)', icon: '📸', label: 'Photo 2/2' }
+        ]
+      : [{ bg: 'linear-gradient(135deg, #312e81, #1e293b)', icon: '📦', label: 'Photo 1/2' }];
     state.marketplaceItems.unshift({
       id: 'mk-' + Date.now(),
       title,
       price: price.startsWith('৳') ? price : '৳' + price,
       seller: 'Sajib',
       condition: cond,
-      thumbBg: 'linear-gradient(135deg, #312e81, #1e293b)',
-      thumbIcon: '📦',
+      photos,
       boosted: false
     });
     state.myMarketCount += 1;
+    state.sellPhotoCount = 1;
     state.campusSellOpen = false;
     renderActivePhone();
     showToast('Item listed on Campus Market!');
+    return;
+  }
+  if (e.target.id === 'editDatingForm') {
+    e.preventDefault();
+    state.selfDatingProfile.dept = document.getElementById('datingDeptInput').value.trim();
+    state.selfDatingProfile.bio = document.getElementById('datingBioInput').value.trim();
+    state.selfDatingProfile.promptA = document.getElementById('datingPromptInput').value.trim();
+    state.editingDatingProfile = false;
+    renderActivePhone();
+    showToast('Dating profile updated');
     return;
   }
   if (e.target.id === 'editContactNameForm') {
@@ -974,12 +1520,18 @@ phoneScreen.addEventListener('submit', e => {
     e.preventDefault();
     const input = document.getElementById('fbCommentInput');
     const text = input.value.trim();
-    if (!text || !state.activePostId) return;
-    const post = state.groupTimeline.find(p => p.id === state.activePostId);
-    const authorName = state.anonComment ? 'Anonymous Classmate' : 'Sajib';
+    if (!text) return;
+    const scope = e.target.dataset.commentScope || 'timeline';
+    const isFeed = scope === 'feed';
+    const targetId = isFeed ? state.activeFeedPostId : state.activePostId;
+    if (!targetId) return;
+    const list = isFeed ? state.publicFeed : state.groupTimeline;
+    const post = list.find(p => p.id === targetId);
+    const authorName = isFeed ? '@sajib' : (state.anonComment ? 'Anonymous Classmate' : 'Sajib');
     if (post) {
+      if (!Array.isArray(post.comments)) post.comments = [];
       if (state.replyingToComment) {
-        const parent = post.comments.find(c => c.id === state.replyingToComment.id);
+        const parent = post.comments.find(c => (c.id || c.author) === state.replyingToComment.id);
         if (parent) {
           if (!parent.replies) parent.replies = [];
           parent.replies.push({ author: authorName, text });
@@ -1084,6 +1636,24 @@ let dragStartX = null;
 let dragMsgId = null;
 
 phoneScreen.addEventListener('pointerdown', e => {
+  const reactTrigger = e.target.closest('[data-post-react-trigger]');
+  if (reactTrigger) {
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      window.__suppressNextLikeClick = true;
+      state.reactingPostKey = reactTrigger.dataset.postReactTrigger;
+      renderActivePhone();
+    }, 360);
+    return;
+  }
+  const chatRow = e.target.closest('[data-chat-row]');
+  if (chatRow && !e.target.closest('[data-open-avatar-info], [data-toggle-swipe]')) {
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      state.peekChatId = chatRow.dataset.chatRow;
+      renderActivePhone();
+    }, 450);
+  }
   const msgEl = e.target.closest('[data-msg-id]');
   if (!msgEl) return;
   dragStartX = e.clientX;
@@ -1125,10 +1695,66 @@ phoneScreen.addEventListener('pointerup', () => {
   dragMsgId = null;
 });
 
-// Pull/Scroll Hard Up from Bottom in 1-on-1 Chat -> Toggle Disappearing Mode
+// Floating Bottom Nav Auto-Hide (Campus & Dating) + Automatic Infinite Scroll Pagination
+const lastScrollMap = { campusScroll: 0, datingScroll: 0 };
+let autoLoadLock = false;
+
+function triggerAutoPaginate(kind, scroller) {
+  if (autoLoadLock) return;
+  const savedTop = scroller.scrollTop;
+  let updated = false;
+  if (kind === 'feed' && state.feedLimit < (state.publicFeed || []).length) {
+    state.feedLimit += 5;
+    updated = true;
+  } else if (kind === 'market' && state.marketLimit < (state.marketplaceItems || []).length) {
+    state.marketLimit += 4;
+    updated = true;
+  } else if (kind === 'timeline' && state.timelineLimit < (state.groupTimeline || []).length) {
+    state.timelineLimit += 5;
+    updated = true;
+  } else if (kind === 'reactors') {
+    state.reactorsLimit += 8;
+    updated = true;
+  }
+  if (!updated) return;
+  autoLoadLock = true;
+  renderActivePhone();
+  const next = document.getElementById(scroller.id);
+  if (next) next.scrollTop = savedTop;
+  setTimeout(() => { autoLoadLock = false; }, 140);
+}
+
+phoneScreen.addEventListener('scroll', e => {
+  const scroller = e.target;
+  if (!scroller || !scroller.id) return;
+
+  // Auto-hide floating bottom nav on Campus & Dating
+  if (scroller.id === 'campusScroll' || scroller.id === 'datingScroll') {
+    const navId = scroller.id === 'campusScroll' ? 'campusFloatNav' : 'datingFloatNav';
+    const nav = document.getElementById(navId);
+    if (nav) {
+      const st = scroller.scrollTop;
+      const delta = st - (lastScrollMap[scroller.id] || 0);
+      if (st <= 24 || delta < -4) nav.classList.remove('nav-hidden');
+      else if (delta > 12 && st > 40) nav.classList.add('nav-hidden');
+      lastScrollMap[scroller.id] = st;
+    }
+  }
+
+  // Automatic cursor pagination when scrolling near bottom
+  const sentinel = scroller.querySelector('[data-auto-more]');
+  if (sentinel) {
+    const nearBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 48;
+    if (nearBottom) triggerAutoPaginate(sentinel.dataset.autoMore, scroller);
+  }
+}, true);
+
+// Pull/Scroll Hard Up from Bottom in Regular 1-on-1 Chat ONLY -> Toggle Disappearing Mode (NOT Dating/Groups)
 let vanishPullDelta = 0;
 phoneScreen.addEventListener('wheel', e => {
   if (state.currentScreen !== 'chat-room') return;
+  const cid = state.activeChatId || 'rahman';
+  if ((state.datingMatches || []).some(m => m.id === cid)) return;
   const area = document.getElementById('messagesArea');
   if (!area) return;
   const atBottom = area.scrollTop + area.clientHeight >= area.scrollHeight - 4;
@@ -1136,7 +1762,6 @@ phoneScreen.addEventListener('wheel', e => {
     vanishPullDelta += e.deltaY;
     if (vanishPullDelta > 160) {
       vanishPullDelta = 0;
-      const cid = state.activeChatId || 'rahman';
       state.vanishMode[cid] = !state.vanishMode[cid];
       if (state.vanishMode[cid] && !state.vanishMessages[cid]) {
         state.vanishMessages[cid] = JSON.parse(JSON.stringify(MOCK_DATA.vanishMessages));
